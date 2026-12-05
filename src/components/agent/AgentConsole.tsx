@@ -23,13 +23,12 @@ export function AgentConsole() {
     <div className="flex h-full">
       {/* sidebar */}
       <nav className="flex w-16 shrink-0 flex-col bg-slate py-5 text-white">
-        <p className="hidden px-5 pb-4 text-[13px] font-semibold uppercase tracking-wider text-white/70">Agent console</p>
         <SideItem icon={Inbox} label="Queue" active badge={agent === 'reviewing' ? 1 : 0} />
         <SideItem icon={FolderOpen} label="Cases" />
         <SideItem icon={LayoutGrid} label="Disruptions" />
         <SideItem icon={Settings} label="Settings" />
-        <div className="mt-auto flex items-center gap-2 px-5 text-[15px] text-white/85">
-          <UserRound size={18} /> <span className="hidden">J. Ortiz</span>
+        <div title="Agent J. Ortiz" className="mt-auto flex items-center px-5 text-white/85">
+          <UserRound size={18} />
         </div>
       </nav>
 
@@ -44,7 +43,11 @@ export function AgentConsole() {
             <section className={`card ${handedOff ? 'p-3' : 'p-5'}`}>
               {!handedOff && <h2 className="mb-2 text-lg font-bold text-heading">Queue</h2>}
               {handedOff ? (
-                <div className="animate-slide-in flex items-center gap-3 rounded-md border border-primary/40 bg-tint px-3 py-2">
+                <div
+                  className={`animate-slide-in flex items-center gap-3 rounded-md border border-primary/40 bg-tint px-3 py-2 ${
+                    agent === 'reviewing' ? 'ring-4 ring-primary/25' : ''
+                  }`}
+                >
                   <Inbox size={20} className="shrink-0 text-primary" />
                   <p className="min-w-0 flex-1 truncate">
                     <span className="font-bold text-heading">Queue</span>
@@ -108,11 +111,10 @@ export function AgentConsole() {
 function SideItem({ icon: Icon, label, active, badge }: { icon: typeof Inbox; label: string; active?: boolean; badge?: number }) {
   return (
     <div title={label} className={`flex items-center gap-3 px-5 py-2.5 text-[16px] ${active ? 'border-l-4 border-white bg-white/10 pl-4 font-semibold' : 'text-white/80'}`}>
-      <Icon size={18} />
-      <span className="hidden flex-1">{label}</span>
-      {badge !== undefined && (
-        <span className="hidden rounded-full bg-white/20 px-2 text-[13px] font-bold">{badge}</span>
-      )}
+      <span className="relative">
+        <Icon size={18} />
+        {!!badge && <span className="absolute -right-1.5 -top-1.5 h-3 w-3 rounded-full border-2 border-slate bg-warn" />}
+      </span>
     </div>
   )
 }
@@ -146,7 +148,7 @@ function QueueStatus({ agent }: { agent: string }) {
     denied: ['Denied', 'bg-slate text-white'],
   }
   const [text, cls] = map[agent] ?? ['', '']
-  return <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[14px] font-bold ${cls}`}>{text}</span>
+  return <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[15px] font-bold ${cls}`}>{text}</span>
 }
 
 /** Scenario 2 ending on the agent side: closed by the case itself, no agent involved. */

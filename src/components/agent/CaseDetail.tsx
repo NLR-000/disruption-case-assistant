@@ -20,7 +20,11 @@ export function CaseDetail() {
   const rule = classify(requested, constraints, PASSENGER.ticket)
 
   return (
-    <section className="animate-slide-in card flex min-h-0 flex-1 flex-col overflow-hidden">
+    <section
+      className={`animate-slide-in card flex min-h-0 flex-1 flex-col overflow-hidden ${
+        agent === 'reviewing' ? 'ring-4 ring-primary/25' : ''
+      }`}
+    >
       <header className="border-b border-divider bg-surface/60 px-5 py-3">
         <p className="text-xl font-bold text-ink">
           {PASSENGER.name} · {PASSENGER.confirmation}
@@ -31,7 +35,7 @@ export function CaseDetail() {
       </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
-        <span className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-primary px-2.5 py-0.5 text-[14px] font-bold text-white">
+        <span className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-primary px-2.5 py-0.5 text-[15px] font-bold text-white">
           <Sparkles size={14} /> AI summary
         </span>
         <p className="text-[17px] leading-relaxed text-ink">

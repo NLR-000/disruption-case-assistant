@@ -16,7 +16,7 @@ export function TripCardFull() {
         </p>
       </div>
       <div className="card p-3">
-        <p className="text-[13px] font-semibold uppercase tracking-wide text-muted">Rebooked automatically</p>
+        <p className="text-[15px] font-semibold uppercase tracking-wide text-muted">Rebooked automatically</p>
         <p className="text-[19px] font-bold tabular-nums">
           {fmt(AUTO_REBOOK.depart)} → {fmt(AUTO_REBOOK.arrival)}
         </p>

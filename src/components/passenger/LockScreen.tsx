@@ -15,7 +15,7 @@ export function LockScreen() {
         onClick={() => dispatch({ type: 'OPEN_CASE' })}
         className="animate-fade-in mt-10 w-full rounded-2xl bg-white/95 p-4 text-left text-ink shadow-lg transition-transform hover:scale-[1.01] active:scale-[0.99]"
       >
-        <div className="mb-1 flex items-center justify-between text-[13px] text-muted">
+        <div className="mb-1 flex items-center justify-between text-[15px] text-muted">
           <span className="flex items-center gap-1.5 font-semibold uppercase tracking-wide">
             <span className="grid h-5 w-5 place-items-center rounded bg-primary text-white">
               <Plane size={12} />

@@ -14,7 +14,7 @@ const LABEL_STYLE: Record<Label, { badge: string; edge: string }> = {
 
 export function RulesTag() {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-slate/25 bg-white px-2.5 py-1 text-[14px] font-semibold text-slate">
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-slate/25 bg-white px-2.5 py-1 text-[15px] font-semibold text-slate">
       <ShieldCheck size={15} /> Decided by American’s rebooking rules
     </span>
   )

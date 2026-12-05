@@ -122,7 +122,7 @@ export function SuccessView() {
 function Field({ k, v, wide }: { k: string; v: string; wide?: boolean }) {
   return (
     <div className={wide ? 'col-span-2' : ''}>
-      <dt className="text-[14px] uppercase tracking-wide text-muted">{k}</dt>
+      <dt className="text-[15px] uppercase tracking-wide text-muted">{k}</dt>
       <dd className="font-bold text-ink">{v}</dd>
     </div>
   )

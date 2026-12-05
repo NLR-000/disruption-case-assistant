@@ -61,7 +61,7 @@ function CaseView() {
         </div>
         <span
           key={status}
-          className={`animate-fade-in rounded-full px-2.5 py-1 text-[14px] font-bold ${
+          className={`animate-fade-in rounded-full px-2.5 py-1 text-[15px] font-bold ${
             closed ? 'bg-ok text-white' : 'bg-tint text-primary-dark'
           }`}
         >
@@ -159,7 +159,7 @@ function Conversation() {
 function AssistantBubble({ children }: { children: ReactNode }) {
   return (
     <div className="animate-fade-in rounded-2xl rounded-tl-md border border-divider bg-white px-3 py-2.5 text-[15px]">
-      <p className="mb-1.5 flex items-center gap-1.5 text-[14px] font-bold text-primary">
+      <p className="mb-1.5 flex items-center gap-1.5 text-[15px] font-bold text-primary">
         <span className="grid h-5 w-5 place-items-center rounded-full bg-primary text-white">
           <Sparkles size={12} />
         </span>
