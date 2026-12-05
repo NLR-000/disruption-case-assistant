@@ -44,7 +44,7 @@ export function Timeline({ events }: { events: TimelineEvent[] }) {
             <span className={`z-10 grid h-9 w-9 place-items-center rounded-full border border-divider ${ACTOR_STYLE[e.actor]}`}>
               <Icon size={17} />
             </span>
-            <p className="pt-1 text-[16px] leading-snug text-ink 2xl:text-[17px]">
+            <p className="pt-1 text-[16px] leading-snug text-ink">
               {e.text}
               <span className="whitespace-nowrap text-[15px] text-muted"> · {e.actor}</span>
             </p>

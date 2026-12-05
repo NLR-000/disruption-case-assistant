@@ -21,14 +21,14 @@ export function AgentConsole() {
   return (
     <div className="flex h-full">
       {/* sidebar */}
-      <nav className="flex w-16 shrink-0 flex-col bg-slate py-5 text-white 2xl:w-52">
-        <p className="hidden px-5 pb-4 text-[13px] 2xl:block font-semibold uppercase tracking-wider text-white/70">Agent console</p>
+      <nav className="flex w-16 shrink-0 flex-col bg-slate py-5 text-white">
+        <p className="hidden px-5 pb-4 text-[13px] font-semibold uppercase tracking-wider text-white/70">Agent console</p>
         <SideItem icon={Inbox} label="Queue" active badge={agent === 'reviewing' ? 1 : 0} />
         <SideItem icon={FolderOpen} label="Cases" />
         <SideItem icon={LayoutGrid} label="Disruptions" />
         <SideItem icon={Settings} label="Settings" />
         <div className="mt-auto flex items-center gap-2 px-5 text-[15px] text-white/85">
-          <UserRound size={18} /> <span className="hidden 2xl:inline">J. Ortiz</span>
+          <UserRound size={18} /> <span className="hidden">J. Ortiz</span>
         </div>
       </nav>
 
@@ -68,9 +68,9 @@ export function AgentConsole() {
             )}
           </div>
 
-          <section className="card flex min-h-0 flex-col p-5 2xl:p-6">
+          <section className="card flex min-h-0 flex-col p-5">
             <div className="mb-4">
-              <h2 className="text-[22px] font-bold leading-tight text-heading 2xl:text-2xl">Shared case timeline</h2>
+              <h2 className="text-[22px] font-bold leading-tight text-heading">Shared case timeline</h2>
               <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                 <p className="text-[16px] text-muted">
                   {PASSENGER.name} · {PASSENGER.confirmation} · {ORIGINAL_FLIGHT.route.join(' → ')}
@@ -88,7 +88,7 @@ export function AgentConsole() {
             <div className="min-h-0 flex-1 overflow-y-auto pr-1">
               <Timeline events={timeline} />
             </div>
-            <p className="mt-4 hidden border-t border-divider pt-3 text-[15px] text-muted 2xl:block">
+            <p className="mt-4 hidden border-t border-divider pt-3 text-[15px] text-muted">
               One record, visible to passenger and agent · Scenario {scenarioId}
             </p>
           </section>
@@ -104,9 +104,9 @@ function SideItem({ icon: Icon, label, active, badge }: { icon: typeof Inbox; la
   return (
     <div title={label} className={`flex items-center gap-3 px-5 py-2.5 text-[16px] ${active ? 'border-l-4 border-white bg-white/10 pl-4 font-semibold' : 'text-white/80'}`}>
       <Icon size={18} />
-      <span className="hidden flex-1 2xl:inline">{label}</span>
+      <span className="hidden flex-1">{label}</span>
       {badge !== undefined && (
-        <span className="hidden rounded-full 2xl:inline bg-white/20 px-2 text-[13px] font-bold">{badge}</span>
+        <span className="hidden rounded-full bg-white/20 px-2 text-[13px] font-bold">{badge}</span>
       )}
     </div>
   )
@@ -118,12 +118,12 @@ function ClearAnswer({ timeline }: { timeline: TimelineEvent[] }) {
   const answered = timeline.find((e) => e.kind === 'results')
   if (!canceled || !answered) return null
   return (
-    <div className="animate-fade-in flex items-center gap-4 rounded-lg border border-primary/30 bg-tint px-5 py-3 2xl:px-6 2xl:py-4">
+    <div className="animate-fade-in flex items-center gap-4 rounded-lg border border-primary/30 bg-tint px-5 py-3">
       <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-primary text-white">
         <Clock3 size={26} />
       </span>
       <div>
-        <p className="text-[26px] font-bold leading-tight text-heading 2xl:text-[32px]">
+        <p className="text-[26px] font-bold leading-tight text-heading">
           {clearAnswerHeadline(canceled.time, answered.time)}
         </p>
         <p className="text-[16px] text-muted">
