@@ -1,6 +1,7 @@
 import { createContext, useContext, useMemo, useReducer, type Dispatch, type ReactNode } from 'react'
 import { AUTO_REBOOK, DEMO_SENTENCE, ORIGINAL_FLIGHT, PASSENGER, SCENARIOS } from '../data/scenarios'
 import { parseIntake } from '../logic/intake'
+import { mergeLive, type LiveConstraints } from '../logic/liveIntake'
 import { evaluate, type Constraints, type Evaluation } from '../logic/rules'
 import { chipAirports, chipArriveBy, chipStops, timelineText } from '../logic/text'
 import type { CaseStatus, DemoState, TimelineEvent } from './types'
@@ -14,7 +15,8 @@ export type Action =
   | { type: 'TYPE_CHAR' }
   | { type: 'SET_DRAFT'; text: string }
   | { type: 'SEND' }
-  | { type: 'INTAKE_DONE' }
+  | { type: 'INTAKE_DONE'; live?: LiveConstraints | null }
+  | { type: 'TOGGLE_LIVE_AI' }
   | { type: 'EDIT_CONSTRAINTS'; constraints: Constraints }
   | { type: 'REQUEST_APPROVAL'; optionId: string }
   | { type: 'BOOK_OPTION'; optionId: string }
@@ -39,7 +41,7 @@ function openingTimeline(scenarioId: 1 | 2): TimelineEvent[] {
   ]
 }
 
-export function initialState(scenarioId: 1 | 2, runId = 0, controlsVisible = true): DemoState {
+export function initialState(scenarioId: 1 | 2, runId = 0, controlsVisible = true, liveAI = false): DemoState {
   return {
     scenarioId,
     runId,
@@ -55,12 +57,14 @@ export function initialState(scenarioId: 1 | 2, runId = 0, controlsVisible = tru
     showLaterFlights: false,
     timeline: openingTimeline(scenarioId),
     controlsVisible,
+    liveAI,
+    understoodBy: null,
     flash: null,
   }
 }
 
 function fresh(state: DemoState, scenarioId: 1 | 2): DemoState {
-  return initialState(scenarioId, state.runId + 1, state.controlsVisible)
+  return initialState(scenarioId, state.runId + 1, state.controlsVisible, state.liveAI)
 }
 
 /** Passenger sent a message: record it on the timeline and start "thinking". */
@@ -81,16 +85,22 @@ function send(state: DemoState, text: string): DemoState {
 }
 
 /** The assistant answers: constraints become chips, rules produce the options. */
-function answer(state: DemoState): DemoState {
+function answer(state: DemoState, live?: LiveConstraints | null): DemoState {
   const scenario = SCENARIOS[state.scenarioId]
-  const constraints = parseIntake(state.message ?? DEMO_SENTENCE, ticket).constraints
+  const scripted = parseIntake(state.message ?? DEMO_SENTENCE, ticket).constraints
+  const constraints = live ? mergeLive(live, scripted, ticket) : scripted
   const ev = evaluate(scenario.options, constraints, ticket)
   return {
     ...state,
     stage: 'options',
     constraints,
+    understoodBy: live ? 'live' : 'scripted',
+    flash: state.liveAI && !live ? 'Live AI unavailable: used scripted' : state.flash,
     timeline: [
-      ...state.timeline,
+      // the passenger line reflects what was actually understood
+      ...state.timeline.map((e) =>
+        e.kind === 'message' ? { ...e, text: timelineText.passengerMessage(constraints, ticket) } : e,
+      ),
       { id: 'results', kind: 'results', time: scenario.clock.answer, text: timelineText.results(ev, constraints), actor: 'Assistant', icon: 'search' },
     ],
   }
@@ -162,7 +172,9 @@ export function reducer(state: DemoState, action: Action): DemoState {
       return text ? send(state, text) : state
     }
     case 'INTAKE_DONE':
-      return state.stage === 'thinking' ? answer(state) : state
+      return state.stage === 'thinking' ? answer(state, action.live) : state
+    case 'TOGGLE_LIVE_AI':
+      return { ...state, liveAI: !state.liveAI, flash: state.liveAI ? 'Live AI off (scripted)' : 'Live AI on' }
     case 'EDIT_CONSTRAINTS': {
       if (!state.constraints) return state
       const { clock } = SCENARIOS[state.scenarioId]

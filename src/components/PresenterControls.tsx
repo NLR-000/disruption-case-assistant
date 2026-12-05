@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useDemo, useDemoDispatch, type Action } from '../state/store'
+import { liveAvailable } from '../logic/liveIntake'
 import { toggleFullscreen } from '../state/useShortcuts'
 
 interface Ctl {
@@ -10,7 +11,7 @@ interface Ctl {
 }
 
 export function PresenterControls() {
-  const { controlsVisible, scenarioId, flash } = useDemo()
+  const { controlsVisible, scenarioId, flash, liveAI } = useDemo()
   const dispatch = useDemoDispatch()
 
   useEffect(() => {
@@ -38,6 +39,8 @@ export function PresenterControls() {
       { label: 'Hide', keyHint: 'H', action: { type: 'TOGGLE_CONTROLS' } },
     ],
   ]
+  // Optional Live AI: only offered when running locally with the proxy (npm run live)
+  if (liveAvailable()) groups.splice(2, 0, [{ label: liveAI ? 'Live AI: on' : 'Live AI: off', action: { type: 'TOGGLE_LIVE_AI' }, active: liveAI }])
 
   return (
     <div className="flex items-center gap-2 text-[13px]" aria-label="Presenter controls">

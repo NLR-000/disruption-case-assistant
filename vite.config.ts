@@ -8,4 +8,6 @@ import { viteSingleFile } from 'vite-plugin-singlefile'
 export default defineConfig({
   base: './',
   plugins: [react(), tailwindcss(), viteSingleFile()],
+  // `npm run dev` forwards Live AI calls to the optional proxy (npm run live)
+  server: { proxy: { '/api': 'http://127.0.0.1:8787' } },
 })

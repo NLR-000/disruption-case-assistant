@@ -80,6 +80,10 @@ export interface DemoState {
   showLaterFlights: boolean
   timeline: TimelineEvent[]
   controlsVisible: boolean
+  /** Optional Live AI intake (local proxy only). Survives resets; off by default. */
+  liveAI: boolean
+  /** Who produced the current chips. */
+  understoodBy: 'scripted' | 'live' | null
   /** Short presenter-only message shown in the control bar. */
   flash: string | null
 }

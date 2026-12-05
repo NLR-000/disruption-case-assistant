@@ -73,6 +73,15 @@ npm run build:docs
 - [x] "Clear answer N minutes after cancellation" appears in both scenarios, computed from the timeline
 - [x] Animations are 340 ms or less; the only deliberate wait is the 1.2 s assistant "thinking"
 
-## Optional: Live AI mode
+## Live AI (optional)
 
-See [Live AI (optional)](#live-ai-optional) below. Demo mode (scripted) is always the default.
+Scripted demo mode is always the default, and the web link and offline file never call any AI or network service.
+For Q&A, you can run a local version where the passenger's message is interpreted live by Claude:
+
+1. Sign in once with `ant auth login`, or copy `.env.example` to `.env` and put your `ANTHROPIC_API_KEY` in it. The key stays in the local server and is never sent to the browser.
+2. Run `npm run live` and open http://localhost:8787
+3. Click **Live AI: off** in the presenter bar to turn it on.
+
+Claude (`claude-opus-5-5`, low effort, structured JSON output) only turns the passenger's words into the three
+chips; the rules in `src/logic/rules.ts` still decide every label. If the call fails or takes longer than 3 seconds,
+the scripted parser is used silently (the presenter bar shows a short note). Each message costs a fraction of a cent.

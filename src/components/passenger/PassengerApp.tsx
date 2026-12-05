@@ -1,6 +1,7 @@
 import { Sparkles, XCircle } from 'lucide-react'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { PASSENGER } from '../../data/scenarios'
+import { fetchLiveConstraints } from '../../logic/liveIntake'
 import { caseStatus, useDemo, useDemoDispatch, useEvaluation } from '../../state/store'
 import { UnderstoodChips } from './Chips'
 import { Composer } from './Composer'
@@ -15,7 +16,7 @@ const TYPE_MS = 35
 const THINK_MS = 1200
 
 export function PassengerApp() {
-  const { stage, typing } = useDemo()
+  const { stage, typing, liveAI, message } = useDemo()
   const dispatch = useDemoDispatch()
 
   // Presenter auto-type: one character every ~35 ms.
@@ -25,11 +26,19 @@ export function PassengerApp() {
     return () => window.clearInterval(id)
   }, [typing, dispatch])
 
-  // Assistant "thinking" for ~1.2 s, then answers.
+  // Assistant "thinking" for ~1.2 s, then answers. With Live AI on, it also waits
+  // (up to 3 s) for Claude; any failure silently falls back to the scripted parser.
   useEffect(() => {
     if (stage !== 'thinking') return
-    const id = window.setTimeout(() => dispatch({ type: 'INTAKE_DONE' }), THINK_MS)
-    return () => window.clearTimeout(id)
+    let cancelled = false
+    const minDelay = new Promise((r) => window.setTimeout(r, THINK_MS))
+    const live = liveAI && message ? fetchLiveConstraints(message) : Promise.resolve(null)
+    void Promise.all([minDelay, live]).then(([, result]) => {
+      if (!cancelled) dispatch({ type: 'INTAKE_DONE', live: result })
+    })
+    return () => {
+      cancelled = true
+    }
   }, [stage, dispatch])
 
   if (stage === 'notification') return <LockScreen />
@@ -157,6 +166,7 @@ function Conversation() {
 }
 
 function AssistantBubble({ children }: { children: ReactNode }) {
+  const { understoodBy } = useDemo()
   return (
     <div className="animate-fade-in rounded-2xl rounded-tl-md border border-divider bg-white px-3 py-2.5 text-[15px]">
       <p className="mb-1.5 flex items-center gap-1.5 text-[15px] font-bold text-primary">
@@ -164,6 +174,9 @@ function AssistantBubble({ children }: { children: ReactNode }) {
           <Sparkles size={12} />
         </span>
         Assistant
+        {understoodBy === 'live' && (
+          <span className="ml-auto rounded-full bg-tint px-2 text-[15px] font-semibold text-primary-dark">Live · Claude</span>
+        )}
       </p>
       {children}
     </div>
