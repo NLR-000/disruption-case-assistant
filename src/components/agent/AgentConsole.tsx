@@ -1,4 +1,4 @@
-import { Clock3, FolderOpen, Inbox, LayoutGrid, Settings, UserRound } from 'lucide-react'
+import { CircleDollarSign, Clock3, FolderOpen, Inbox, LayoutGrid, Settings, UserRound } from 'lucide-react'
 import { ORIGINAL_FLIGHT, PASSENGER } from '../../data/scenarios'
 import { clearAnswerHeadline } from '../../logic/text'
 import { fmt } from '../../logic/time'
@@ -14,6 +14,7 @@ export function AgentConsole() {
   const status = caseStatus(state)
   const handedOff = agent !== 'idle'
   const closed = status.startsWith('Closed')
+  const refunded = status === 'Closed · Refunded'
   // case detail gets room while the agent decides; the timeline gets it back once the case closes
   const cols = handedOff && !closed ? '1.25fr 1fr' : '1fr 1.15fr'
   const requestedAt = timeline.find((e) => e.kind === 'approval-requested')?.time
@@ -55,12 +56,16 @@ export function AgentConsole() {
               ) : (
                 <div className="flex items-center gap-3 rounded-md bg-surface px-4 py-5 text-muted">
                   <Inbox size={22} />
-                  <span className="text-[17px]">No cases need you yet.</span>
+                  <span className="text-[17px]">
+                    {refunded ? 'No cases need you. This one closed automatically.' : 'No cases need you yet.'}
+                  </span>
                 </div>
               )}
             </section>
             {handedOff ? (
               <CaseDetail />
+            ) : refunded ? (
+              <RefundClosed />
             ) : (
               <section className="card flex flex-1 items-center justify-center p-5 text-center text-muted">
                 Case detail and AI summary open here when a passenger requests approval.
@@ -142,4 +147,22 @@ function QueueStatus({ agent }: { agent: string }) {
   }
   const [text, cls] = map[agent] ?? ['', '']
   return <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[14px] font-bold ${cls}`}>{text}</span>
+}
+
+/** Scenario 2 ending on the agent side: closed by the case itself, no agent involved. */
+function RefundClosed() {
+  return (
+    <section className="animate-slide-in card flex flex-1 flex-col justify-center gap-3 p-6">
+      <span className="grid h-12 w-12 place-items-center rounded-full bg-ok text-white">
+        <CircleDollarSign size={26} />
+      </span>
+      <p className="text-2xl font-bold text-ink">
+        Case closed · ${PASSENGER.ticket.fare} refund started
+      </p>
+      <p className="text-[17px] leading-relaxed text-muted">
+        No eligible flight arrived by the passenger’s deadline, so the case offered a refund. The passenger
+        confirmed, and the refund was triggered from the case automatically: no form, no call, no agent time.
+      </p>
+    </section>
+  )
 }

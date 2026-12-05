@@ -49,6 +49,8 @@ export type PassengerStage =
   /** "Confirm your new flight?" — nothing is final until the passenger taps Confirm */
   | 'confirm'
   | 'confirmed'
+  /** refund started, case closed */
+  | 'refunded'
 
 export type AgentStatus = 'idle' | 'reviewing' | 'approved' | 'denied'
 
@@ -72,6 +74,10 @@ export interface DemoState {
   agent: AgentStatus
   /** Options an agent has denied; the passenger can't request them again. */
   deniedOptionIds: string[]
+  /** "Cancel your trip and get $312 back?" sheet is open */
+  refundSheet: boolean
+  /** Scenario 2: the passenger opened "See later flights" */
+  showLaterFlights: boolean
   timeline: TimelineEvent[]
   controlsVisible: boolean
   /** Short presenter-only message shown in the control bar. */

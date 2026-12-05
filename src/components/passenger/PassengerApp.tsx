@@ -5,6 +5,7 @@ import { caseStatus, useDemo, useDemoDispatch, useEvaluation } from '../../state
 import { UnderstoodChips } from './Chips'
 import { Composer } from './Composer'
 import { AwaitingView, ConfirmView, SuccessView } from './HandoffViews'
+import { DeclineLink, NoneInTimeCard, RefundedView, RefundSheet } from './RefundViews'
 import { LockScreen } from './LockScreen'
 import { OptionsList } from './OptionsList'
 import { OwedCard } from './OwedCard'
@@ -35,11 +36,11 @@ export function PassengerApp() {
   return <CaseView />
 }
 
-const HANDOFF_STAGES = ['awaiting', 'confirm', 'confirmed']
+const HANDOFF_STAGES = ['awaiting', 'confirm', 'confirmed', 'refunded']
 
 function CaseView() {
   const state = useDemo()
-  const { stage } = state
+  const { stage, refundSheet } = state
   const status = caseStatus(state)
   const closed = status.startsWith('Closed')
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -50,7 +51,7 @@ function CaseView() {
   }, [stage])
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="relative flex h-full flex-col">
       <header className="flex shrink-0 items-center justify-between border-b border-divider bg-white px-4 py-2.5">
         <div>
           <h2 className="text-xl font-bold leading-tight text-heading">Your case</h2>
@@ -73,23 +74,30 @@ function CaseView() {
           {stage === 'awaiting' && <AwaitingView />}
           {stage === 'confirm' && <ConfirmView />}
           {stage === 'confirmed' && <SuccessView />}
+          {stage === 'refunded' && <RefundedView />}
           {!HANDOFF_STAGES.includes(stage) && <Conversation />}
         </div>
       </div>
 
       {stage === 'case' && <Composer />}
+      {refundSheet && <RefundSheet />}
     </div>
   )
 }
 
 function Conversation() {
-  const { stage, message, agent } = useDemo()
+  const { stage, message, agent, constraints, showLaterFlights } = useDemo()
   const evaluation = useEvaluation()
   const understoodRef = useRef<HTMLDivElement>(null)
+  const resultRef = useRef<HTMLDivElement>(null)
+  const noneInTime = evaluation?.inTime.length === 0
 
-  // When the answer arrives, bring "Here's what I understood" + options into view.
+  // When the answer arrives, bring "Here's what I understood" + options into view
+  // (Scenario 2: the "no eligible flight" card + "What you're owed").
   useEffect(() => {
-    if (stage === 'options' && agent !== 'denied') understoodRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    if (stage !== 'options' || agent === 'denied') return
+    const target = noneInTime ? resultRef.current : understoodRef.current
+    target?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }, [stage, agent])
 
   return (
@@ -127,8 +135,21 @@ function Conversation() {
                   <span>An agent couldn’t approve that flight. Your other options are below, and your refund is always available.</span>
                 </div>
               )}
-              <OptionsList evaluation={evaluation} />
-              <OwedCard />
+              {evaluation.inTime.length === 0 && constraints ? (
+                <>
+                  <div ref={resultRef} className="scroll-mt-3">
+                    <NoneInTimeCard evaluation={evaluation} constraints={constraints} />
+                  </div>
+                  {showLaterFlights && <OptionsList evaluation={evaluation} title="Later flights" />}
+                  <OwedCard />
+                </>
+              ) : (
+                <>
+                  <OptionsList evaluation={evaluation} />
+                  <OwedCard />
+                  <DeclineLink />
+                </>
+              )}
             </>
           )}
         </>

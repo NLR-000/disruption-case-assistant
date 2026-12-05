@@ -20,12 +20,12 @@ export function RulesTag() {
   )
 }
 
-export function OptionsList({ evaluation }: { evaluation: Evaluation }) {
+export function OptionsList({ evaluation, title = 'Your options' }: { evaluation: Evaluation; title?: string }) {
   return (
     <section className="flex flex-col gap-3">
       <div className="flex flex-col gap-1.5">
-        <h3 className="text-xl font-bold text-heading">Your options</h3>
-        <RulesTag />
+        <h3 className="text-xl font-bold text-heading">{title}</h3>
+        {title === 'Your options' && <RulesTag />}
       </div>
       {evaluation.shown.map((r, i) => (
         <OptionCard key={r.option.id} result={r} index={i} />

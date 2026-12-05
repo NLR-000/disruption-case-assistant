@@ -22,6 +22,10 @@ export type Action =
   | { type: 'AGENT_DENY' }
   | { type: 'CONFIRM' }
   | { type: 'BACK_TO_OPTIONS' }
+  | { type: 'OPEN_REFUND' }
+  | { type: 'CANCEL_REFUND' }
+  | { type: 'CONFIRM_REFUND' }
+  | { type: 'TOGGLE_LATER_FLIGHTS' }
   | { type: 'TOGGLE_CONTROLS' }
   | { type: 'CLEAR_FLASH' }
 
@@ -47,6 +51,8 @@ export function initialState(scenarioId: 1 | 2, runId = 0, controlsVisible = tru
     selectedOptionId: null,
     agent: 'idle',
     deniedOptionIds: [],
+    refundSheet: false,
+    showLaterFlights: false,
     timeline: openingTimeline(scenarioId),
     controlsVisible,
     flash: null,
@@ -209,6 +215,24 @@ export function reducer(state: DemoState, action: Action): DemoState {
         stage: 'confirmed',
         timeline: [...state.timeline, event(state, 'confirmed', 'confirmed', timelineText.confirmed(), 'Passenger', 'confirmed')],
       }
+    case 'OPEN_REFUND':
+      return state.stage === 'options' ? { ...state, refundSheet: true } : state
+    case 'CANCEL_REFUND':
+      return { ...state, refundSheet: false }
+    case 'CONFIRM_REFUND':
+      if (!state.refundSheet || state.stage !== 'options') return state
+      return {
+        ...state,
+        stage: 'refunded',
+        refundSheet: false,
+        timeline: [
+          ...state.timeline,
+          event(state, 'declined', 'declined', timelineText.declined(), 'Passenger', 'declined'),
+          event(state, 'refunded', 'refunded', timelineText.refunded(ticket), 'System', 'refund'),
+        ],
+      }
+    case 'TOGGLE_LATER_FLIGHTS':
+      return { ...state, showLaterFlights: !state.showLaterFlights }
     case 'BACK_TO_OPTIONS':
       // only for "Book now" flights, where no agent is involved
       return state.stage === 'confirm' && state.agent !== 'approved'

@@ -86,3 +86,11 @@ body {
 .animate-slide-in {
   animation: slide-in 340ms cubic-bezier(0.2, 0.8, 0.2, 1) both, highlight 900ms 300ms ease-out 2;
 }
+
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+.animate-sheet {
+  animation: sheet-up 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}

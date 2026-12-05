@@ -71,3 +71,42 @@ describe('Scenario 1 story', () => {
     }
   })
 })
+
+describe('Scenario 2 story', () => {
+  const toOptions: Action[] = [
+    { type: 'LOAD_SCENARIO', scenarioId: 2 }, { type: 'OPEN_CASE' }, { type: 'AUTO_TYPE' }, { type: 'SEND' }, { type: 'INTAKE_DONE' },
+  ]
+
+  it('plays start to finish and produces the brief’s timeline', () => {
+    const s = run([...toOptions, { type: 'OPEN_REFUND' }, { type: 'CONFIRM_REFUND' }])
+    expect(lines(s)).toEqual([
+      '5:30 a.m. · Flight AA 1873 canceled (weather) · System',
+      '5:30 a.m. · Auto-rebooked to AA 2210, 6:40 p.m. · System',
+      '5:42 a.m. · Need Cleveland by 5 p.m.; Dulles or BWI OK; 1 stop OK · Passenger',
+      '5:42 a.m. · No eligible flight before 5:00 p.m.; earliest 6:20 p.m. · Assistant',
+      '5:43 a.m. · Passenger declined travel · Passenger',
+      '5:43 a.m. · $312 refund started automatically · case closed (refunded) · System',
+    ])
+    expect(s.stage).toBe('refunded')
+    expect(caseStatus(s)).toBe('Closed · Refunded')
+  })
+
+  it('"Go back" closes the sheet and refunds nothing', () => {
+    const s = run([...toOptions, { type: 'OPEN_REFUND' }, { type: 'CANCEL_REFUND' }])
+    expect(s.refundSheet).toBe(false)
+    expect(s.stage).toBe('options')
+    expect(s.timeline.some((e) => e.kind === 'refunded')).toBe(false)
+  })
+
+  it('refund cannot be confirmed without the confirm sheet', () => {
+    const s = run(toOptions)
+    expect(reducer(s, { type: 'CONFIRM_REFUND' })).toBe(s)
+  })
+
+  it('jump to options lands on the same state as playing it through', () => {
+    const jumped = reducer(initialState(1), { type: 'JUMP_TO_OPTIONS', scenarioId: 2 })
+    const played = run(toOptions)
+    expect(lines(jumped)).toEqual(lines(played))
+    expect(jumped.constraints).toEqual(played.constraints)
+  })
+})
