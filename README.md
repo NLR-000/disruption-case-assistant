@@ -12,6 +12,8 @@ flight or an automatic refund.
 - **Web link:** https://nlr-000.github.io/disruption-case-assistant/
 - **Offline:** download [`docs/index.html`](docs/index.html) and double-click it. It's one self-contained file: no install, no Wi-Fi, no network calls.
 
+- **Backup video:** [`backup/disruption-demo-backup.mp4`](backup/disruption-demo-backup.mp4) (78 s, 1080p), for when nothing else works.
+
 The demo is laid out on a fixed 16:9 canvas and scales to fit any screen like a slide. Press `F` for fullscreen.
 
 ## Presenter shortcuts
@@ -65,7 +67,7 @@ npm run build:docs
 - [x] Runs with `npm install && npm run dev`, and as a static file with no network access (verified: zero requests)
 - [x] Both scenarios play start to finish with no console errors
 - [x] All keyboard shortcuts work; `R`, `1` and `2` fully reset state, including mid-typing and mid-"thinking"
-- [x] Rules function has unit tests covering every label in both scenarios (`npm test`, 55 tests)
+- [x] Rules function has unit tests covering every label in both scenarios (`npm test`, 57 tests)
 - [x] Editing a chip (e.g. deadline to 3:00 p.m.) re-labels options correctly
 - [x] Readable on a projector: audience-facing text is 15 px or larger on a 1600×900 canvas, scaled up on bigger screens
 - [x] "Concept prototype · Illustrative data · Not affiliated with American Airlines" visible on both panels
